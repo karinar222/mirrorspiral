@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mirror Spiral Interrupt</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F2FA;
+    --gradient-hero: linear-gradient(160deg, #C8C0E8 0%, #E0D4F0 25%, #F2E8F8 50%, #F8EEF4 75%, #EED8E8 100%);
+    --purple-soft: #9B8FCC;
+    --purple-mid: #7B6BAA;
+    --purple-deep: #5A4E88;
+    --lavender: #C4B8E4;
+    --lavender-light: #E8E2F8;
+    --lavender-pale: #F2EEFB;
+    --pink-soft: #D4A8C4;
+    --pink-light: #EDD8E8;
+    --pink-pale: #F8EEF5;
+    --mauve: #B898B8;
+    --periwinkle: #9898CC;
+    --text-dark: #2E2840;
+    --text-body: #4A4060;
+    --text-mid: #7A6E90;
+    --text-light: #A89EC0;
+    --border: rgba(140,120,180,0.18);
+    --border-strong: rgba(140,120,180,0.3);
+    --shadow: 0 2px 20px rgba(80,60,120,0.08);
+    --shadow-soft: 0 4px 30px rgba(80,60,120,0.14);
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: var(--gradient-hero);
+    background-attachment: fixed;
+    color: var(--text-body);
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding-bottom: 32px;
+  }
+  .header-petal {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .petal-line {
+    width: 50px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple-soft));
+  }
+  .petal-line.r { background: linear-gradient(90deg, var(--purple-soft), transparent); }
+  .petal-icon { font-size: 18px; }
+  .eyebrow {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--purple-mid); margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.15; margin-bottom: 12px;
+  }
+  .header h1 em { font-style: italic; color: var(--purple-mid); }
+  .header-sub {
+    font-size: 14px; color: var(--text-mid);
+    line-height: 1.7; max-width: 480px;
+    margin: 0 auto 20px;
+  }
+  .pause-banner {
+    display: inline-block;
+    background: rgba(255,255,255,0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--lavender);
+    border-radius: 40px;
+    padding: 10px 28px;
+    font-size: 13px; font-weight: 600;
+    color: var(--purple-deep);
+    letter-spacing: 0.3px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex; align-items: center;
+    gap: 12px; margin: 28px 0;
+  }
+  .div-line { flex: 1; height: 1px; background: var(--border-strong); }
+  .div-mark {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--lavender); border: 1.5px solid var(--purple-soft);
+  }
+
+  /* STEP CARDS */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+
+  .step-card {
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.8);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+  }
+
+  .step-sidebar {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    padding: 24px 0 20px; gap: 6px;
+  }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 700; line-height: 1;
+  }
+  .step-icon { font-size: 16px; }
+
+  .step-body { padding: 22px 24px 22px 0; }
+  .step-label {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem; font-weight: 700;
+    color: var(--text-dark); margin-bottom: 10px; line-height: 1.2;
+  }
+  .step-prompt {
+    font-size: 13.5px; color: var(--text-mid);
+    line-height: 1.65; margin-bottom: 14px;
+  }
+  .write-area {
+    background: rgba(255,255,255,0.55);
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    padding: 14px 16px;
+    min-height: 72px;
+  }
+  .write-area textarea {
+    width: 100%; min-height: 60px;
+    background: transparent; border: none; outline: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 13.5px; color: var(--text-dark);
+    resize: none; line-height: 1.6;
+  }
+  .write-area textarea::placeholder { color: var(--text-light); font-style: italic; }
+  .line-hint {
+    font-size: 10px; color: var(--text-light);
+    font-style: italic; margin-top: 6px; text-align: right;
+  }
+
+  /* Step color theming — purple/lavender/pink palette */
+  .s1 .step-sidebar { background: linear-gradient(180deg, #D4C8F4, #C0B0E8); }
+  .s1 .step-num { color: var(--purple-deep); }
+  .s1 .step-label { color: var(--purple-deep); }
+
+  .s2 .step-sidebar { background: linear-gradient(180deg, #E4D4F4, #D4C0EC); }
+  .s2 .step-num { color: var(--purple-mid); }
+  .s2 .step-label { color: var(--purple-mid); }
+
+  .s3 .step-sidebar { background: linear-gradient(180deg, #D8D0F8, #C8BEF0); }
+  .s3 .step-num { color: #6858A8); }
+  .s3 .step-label { color: #6858A8; }
+
+  .s4 .step-sidebar { background: linear-gradient(180deg, #ECD4F0, #DCC4E8); }
+  .s4 .step-num { color: #8858A0; }
+  .s4 .step-label { color: #8858A0; }
+
+  .s5 .step-sidebar { background: linear-gradient(180deg, #F0D8EC, #E4C8E0); }
+  .s5 .step-num { color: #9858A0; }
+  .s5 .step-label { color: #9858A0; }
+
+  /* GROUNDING ACTIONS */
+  .action-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin-bottom: 14px;
+  }
+  @media (max-width: 520px) { .action-grid { grid-template-columns: 1fr 1fr; } }
+  .action-chip {
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 10px 12px;
+    text-align: center; cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-body); line-height: 1.4;
+  }
+  .action-chip:hover { border-color: var(--purple-soft); color: var(--purple-deep); background: var(--lavender-pale); }
+  .action-chip.selected { border-color: var(--purple-mid); background: var(--lavender-light); color: var(--purple-deep); box-shadow: 0 2px 10px rgba(120,100,180,0.15); }
+  .action-chip span { display: block; font-size: 16px; margin-bottom: 4px; }
+
+  /* AFFIRMATION STEP */
+  .affirmation-examples { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .aff-option {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid var(--pink-light);
+    border-radius: 10px; padding: 11px 14px;
+    cursor: pointer; transition: all 0.25s ease;
+  }
+  .aff-option:hover { border-color: var(--mauve); background: var(--pink-pale); }
+  .aff-option.selected { border-color: var(--mauve); background: var(--pink-pale); }
+  .aff-check {
+    width: 18px; height: 18px; min-width: 18px;
+    border-radius: 50%; border: 1.5px solid var(--mauve);
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px; transition: all 0.2s;
+  }
+  .aff-option.selected .aff-check { background: var(--purple-mid); border-color: var(--purple-mid); }
+  .aff-check-inner { width: 8px; height: 8px; border-radius: 50%; background: #fff; display: none; }
+  .aff-option.selected .aff-check-inner { display: block; }
+  .aff-text { font-size: 13px; color: var(--text-dark); font-weight: 500; line-height: 1.5; font-style: italic; }
+
+  /* REMINDER BOX */
+  .reminder-box {
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.85);
+    border-radius: 20px;
+    padding: 28px 30px;
+    margin-top: 8px; text-align: center;
+    box-shadow: var(--shadow-soft);
+  }
+  .reminder-box .r-icon { font-size: 24px; margin-bottom: 10px; }
+  .reminder-box h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--text-dark); margin-bottom: 10px;
+  }
+  .reminder-box p {
+    font-size: 13.5px; color: var(--text-body);
+    line-height: 1.75; max-width: 480px; margin: 0 auto;
+  }
+  .reminder-box p em { font-style: italic; color: var(--purple-mid); font-weight: 600; }
+
+  /* BUTTONS */
+  .toolbar {
+    display: flex; justify-content: center;
+    gap: 12px; margin-top: 32px; flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 12px 28px; border-radius: 30px;
+    border: 1.5px solid var(--border-strong);
+    background: rgba(255,255,255,0.5);
+    color: var(--text-body); cursor: pointer;
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+  }
+  .btn:hover { border-color: var(--purple-soft); color: var(--purple-deep); background: var(--lavender-pale); }
+  .btn.primary {
+    background: var(--purple-mid); color: #fff;
+    border-color: var(--purple-mid);
+    box-shadow: 0 4px 18px rgba(120,100,180,0.35);
+  }
+  .btn.primary:hover { background: var(--purple-deep); border-color: var(--purple-deep); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; margin-top: 36px;
+    padding-top: 20px; border-top: 1px solid var(--border);
+  }
+  .footer .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; font-weight: 700; color: var(--text-dark);
+  }
+  .footer .sub { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+  @media (max-width: 540px) {
+    .step-card { grid-template-columns: 56px 1fr; }
+    .step-body { padding: 18px 16px 18px 0; }
+    .step-sidebar { padding: 18px 0 14px; }
+    .page { padding: 24px 14px 40px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .step-card { break-inside: avoid; }
+    textarea { border: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <div class="header-petal">
+      <div class="petal-line"></div>
+      <span class="petal-icon">🤍</span>
+      <div class="petal-line r"></div>
+    </div>
+    <div class="eyebrow">Real-Time Reset Tool</div>
+    <h1>The Mirror<br><em>Spiral Interrupt</em></h1>
+    <p class="header-sub">A gentle, step-by-step reset for when you catch yourself criticizing your body in the mirror. You can stop the spiral. Right here. Right now.</p>
+    <div class="pause-banner">🤍 &nbsp;Pause. Breathe. You're safe to do this slowly.</div>
+  </div>
+
+  <div class="divider"><div class="div-line"></div><div class="div-mark"></div><div class="div-line"></div></div>
+
+  <div class="steps">
+
+    <div class="step-card s1">
+      <div class="step-sidebar">
+        <span class="step-num">1</span>
+        <span class="step-icon">👁️</span>
+      </div>
+      <div class="step-body">
+        <div class="step-label">What I Notice</div>
+        <div class="step-title">Name What's Happening</div>
+        <div class="step-prompt">Without judgment — just observe. What are you noticing right now, in your body and in this moment? Where do you feel it? Tightness, heat, heaviness?</div>
+        <div class="write-area">
+          <textarea placeholder="e.g. I'm standing at the mirror before getting dressed. I feel a knot in my stomach. My eyes went straight to my stomach…" rows="3"></textarea>
+        </div>
+        <div class="line-hint">Write freely — no one else will see this</div>
+      </div>
+    </div>
+
+    <div class="step-card s2">
+      <div class="step-sidebar">
+        <span class="step-num">2</span>
+        <span class="step-icon">💭</span>
+      </div>
+      <div class="step-body">
+        <div class="step-label">What I'm Telling Myself</div>
+        <div class="step-title">Catch the Inner Critic</div>
+        <div class="step-prompt">Write down the exact words your inner critic just said — the harsh ones you'd never say to a friend. Getting it out of your head and onto the page weakens its hold on you.</div>
+        <div class="write-area">
+          <textarea placeholder="e.g. "I look disgusting." / "I can't wear that." / "Why can't I just look normal?" — write it out exactly as it appeared…" rows="3"></textarea>
+        </div>
+        <div class="line-hint">You are not these thoughts. They are just old patterns.</div>
+      </div>
+    </div>
+
+    <div class="step-card s3">
+      <div class="step-sidebar">
+        <span class="step-num">3</span>
+        <span class="step-icon">🌿</span>
+      </div>
+      <div class="step-body">
+        <div class="step-label">What I Choose Instead</div>
+        <div class="step-title">Rewrite the Thought</div>
+        <div class="step-prompt">Not toxic positivity — just one degree kinder. If you can't go from "I hate my body" to "I love my body," try "My body keeps me alive" or "I am more than what I see right now."</div>
+        <div class="write-area">
+          <textarea placeholder="e.g. "This thought isn't helping me. My body carried me through today. I don't have to love every part of myself to be worthy."" rows="3"></textarea>
+        </div>
+        <div class="line-hint">A softer thought, not a perfect one — that's enough.</div>
+      </div>
+    </div>
+
+    <div class="step-card s4">
+      <div class="step-sidebar">
+        <span class="step-num">4</span>
+        <span class="step-icon">🫁</span>
+      </div>
+      <div class="step-body">
+        <div class="step-label">One Grounding Action</div>
+        <div class="step-title">Come Back to Your Body</div>
+        <div class="step-prompt">Choose one thing to do right now that brings you out of your head and back into safety. Tap the option that calls to you:</div>
+        <div class="action-grid">
+          <div class="action-chip" onclick="selectAction(this)"><span>🫁</span>4-7-8 Breath<br>In 4, Hold 7, Out 8</div>
+          <div class="action-chip" onclick="selectAction(this)"><span>🤲</span>Tap Your Heart<br>5 slow taps</div>
+          <div class="action-chip" onclick="selectAction(this)"><span>🧊</span>Cold Water<br>Hands or face</div>
+          <div class="action-chip" onclick="selectAction(this)"><span>👣</span>Feel the Floor<br>Press feet down</div>
+          <div class="action-chip" onclick="selectAction(this)"><span>🌿</span>Name 5 Things<br>You can see now</div>
+          <div class="action-chip" onclick="selectAction(this)"><span>✍️</span>My Own<br>Action →</div>
+        </div>
+        <div class="write-area" style="min-height:48px">
+          <textarea placeholder="Or write your own grounding action here…" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card s5">
+      <div class="step-sidebar">
+        <span class="step-num">5</span>
+        <span class="step-icon">🌟</span>
+      </div>
+      <div class="step-body">
+        <div class="step-label">Mirror Affirmation or Truth Statement</div>
+        <div class="step-title">One Thing You Can Believe Right Now</div>
+        <div class="step-prompt">Choose a truth that lands — or write your own. You don't have to feel it fully yet. Just say it out loud, softly, once.</div>
+        <div class="affirmation-examples">
+          <div class="aff-option" onclick="selectAff(this)">
+            <div class="aff-check"><div class="aff-check-inner"></div></div>
+            <div class="aff-text">"I am allowed to take up space exactly as I am today."</div>
+          </div>
+          <div class="aff-option" onclick="selectAff(this)">
+            <div class="aff-check"><div class="aff-check-inner"></div></div>
+            <div class="aff-text">"My worth is not measured in inches, weight, or the shape of my body."</div>
+          </div>
+          <div class="aff-option" onclick="selectAff(this)">
+            <div class="aff-check"><div class="aff-check-inner"></div></div>
+            <div class="aff-text">"I am more than a reflection. I am a whole, living, feeling person."</div>
+          </div>
+          <div class="aff-option" onclick="selectAff(this)">
+            <div class="aff-check"><div class="aff-check-inner"></div></div>
+            <div class="aff-text">"Even on hard days, I deserve my own gentleness."</div>
+          </div>
+        </div>
+        <div class="write-area" style="min-height:48px">
+          <textarea placeholder="Or write your own truth statement here — in your own words…" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"><div class="div-line"></div><div class="div-mark"></div><div class="div-line"></div></div>
+
+  <div class="reminder-box">
+    <div class="r-icon">🤍</div>
+    <h3>You interrupted the spiral. That matters.</h3>
+    <p>You don't have to love your body today. You just have to be <em>a little kinder</em> to her than the voice that started this. That is enough. That is everything. Come back to this page whenever you need it — there's no limit on how many times you're allowed to begin again.</p>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="window.print()">🖨️ &nbsp;Print / Save as PDF</button>
+    <button class="btn primary" onclick="clearAll()">↺ &nbsp;Start Fresh</button>
+  </div>
+
+  <div class="footer">
+    <p class="brand">The Mirror Spiral Interrupt</p>
+    <p class="sub">A real-time body-image reset guide · Use it as many times as you need</p>
+  </div>
+
+</div>
+
+<script>
+  function selectAction(el) {
+    document.querySelectorAll('.action-chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function selectAff(el) {
+    document.querySelectorAll('.aff-option').forEach(a => a.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function clearAll() {
+    if (!confirm('Clear everything and start fresh?')) return;
+    document.querySelectorAll('textarea').forEach(t => t.value = '');
+    document.querySelectorAll('.action-chip').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.aff-option').forEach(a => a.classList.remove('selected'));
+  }
+</script>
+
+</body>
+</html>
